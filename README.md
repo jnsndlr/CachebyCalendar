@@ -6,11 +6,12 @@ Finds from every year count toward the same calendar day, so a find on June 1, 2
 
 ## Use it
 
-1. On geocaching.com, run your **My Finds** pocket query and download it.
-2. Open the app and tap **Import**. Either the `.zip` or the unzipped `.gpx` works.
-3. **Day** shows the checklist for one calendar day. Swipe or use the arrows to move between days, and tap a requirement to list the caches behind it.
-4. **Calendar** colors every day by completion. Choose a requirement under **Show**, or tap a row under **Coverage**, to see which days are still missing it.
-5. **Today** returns to today's date from anywhere.
+1. On geocaching.com, open [Pocket Queries](https://www.geocaching.com/pocket/) (Premium) and click **Add to Queue** under **My Finds**. It can run once every 3 days.
+2. Your finds arrive by email as a `.zip`, and also show up under **Pocket Queries Ready for Download**.
+3. Open the app and tap **Import**, or drop the file onto the page. Either the `.zip` or the `.gpx` inside it works.
+4. **Day** shows the checklist for one calendar day. Swipe or use the arrows to move between days, and tap a requirement to list the caches behind it.
+5. **Calendar** colors every day by completion. Choose a requirement under **Show**, or tap a row under **Coverage**, to see which days are still missing it.
+6. **Today** returns to today's date from anywhere.
 
 Settings control which cache types and sizes count toward a blackout. Difficulty and terrain always cover 1 through 5 in half steps. Everything is stored locally in the browser (IndexedDB), and the app works offline once it has loaded.
 

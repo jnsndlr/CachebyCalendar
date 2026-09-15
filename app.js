@@ -376,18 +376,6 @@ function renderDay() {
     ? `<strong>Blackout!</strong><p>Every requirement found on ${dayName(md)}.</p>`
     : `<strong>${pct}% complete</strong><p>${total - done} to go for a blackout</p>`;
 
-  const welcome = state.finds.length ? '' : `
-    <div class="card welcome">
-      <h2>Fill in every calendar day</h2>
-      <p>On each of the 366 days of the year, find every cache type, size, difficulty and terrain. Finds from every year count, so June 1, 2019 and June 1, 2026 both go toward June 1.</p>
-      <ol>
-        <li>On geocaching.com, open <b>Pocket Queries</b> and run your <b>My Finds</b> query.</li>
-        <li>Download the .zip file. Unzipping it is optional.</li>
-        <li>Import it here. Your data stays on this device.</li>
-      </ol>
-      <button type="button" class="btn btn-primary" data-action="import">Import GPX or ZIP</button>
-    </div>`;
-
   const groups = state.groups.map(group => {
     const items = group.items.filter(i => i.goal || day?.keys.has(i.key));
     const goalItems = items.filter(i => i.goal);
@@ -412,6 +400,7 @@ function renderDay() {
   }
 
   return `
+    ${renderGuide()}
     <div class="daynav">
       <button type="button" class="icon-btn" data-action="prev" aria-label="Previous day">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -428,9 +417,54 @@ function renderDay() {
       <div class="ring" style="--p:${total ? done / total : 0}"><span>${done}/${total}</span></div>
       <div>${summary}</div>
     </div>
-    ${welcome}
     ${groups}
     ${finds}`;
+}
+
+// Shown until the first import, so new visitors know how to get their finds file.
+function renderGuide() {
+  if (state.finds.length) return '';
+  return `<section class="card guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Get started</h2>
+    <p class="guide-lede">Import your finds to see which cache types, sizes, difficulties and terrains you still need on each of the 366 calendar days. Every year counts toward the same date.</p>
+    <ol class="steps">
+      <li>
+        <b>Open Pocket Queries on geocaching.com</b>
+        <p>Go to <a href="https://www.geocaching.com/pocket/" target="_blank" rel="noopener">geocaching.com/pocket</a>. Pocket Queries require a Premium membership.</p>
+      </li>
+      <li>
+        <b>Click “Add to Queue” under My Finds</b>
+        <p>This creates a file of every cache you’ve found. It can run once every 3 days.</p>
+        <figure class="pq-mock" aria-hidden="true">
+          <div class="pq-tabs"><span class="pq-tab on">Active Pocket Queries</span><span class="pq-tab">Pocket Queries Ready for Download</span></div>
+          <div class="pq-body">
+            <div class="pq-head"><span>My Finds</span><span class="pq-muted">Last Generated (PST)</span></div>
+            <div class="pq-row">
+              <p>You can receive a Pocket Query containing a list of all the caches you have found, along with your log entries.</p>
+              <p>* The Pocket Query can only run once every 3 days.</p>
+              <span class="pq-btn">Add to Queue</span><span class="pq-callout">Click this</span>
+            </div>
+          </div>
+        </figure>
+      </li>
+      <li>
+        <b>Check your email</b>
+        <p>Geocaching.com emails your finds as a .zip file. You can also download it from the “Pocket Queries Ready for Download” tab.</p>
+      </li>
+      <li>
+        <b>Import the file here</b>
+        <p>Choose the .zip file, or the .gpx file inside it.</p>
+        <div class="import-row">
+          <button type="button" class="btn btn-primary" data-action="import">Import GPX or ZIP</button>
+          <span class="drop-hint">or drop the file anywhere on this page</span>
+        </div>
+      </li>
+    </ol>
+    <p class="privacy">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span>Your finds are saved only in this browser. Nothing is uploaded, and nobody else can see them.</span>
+    </p>
+  </section>`;
 }
 
 function renderCalendar() {
@@ -491,6 +525,7 @@ function renderCalendar() {
   }).join('')}</div>`).join('');
 
   return `
+    ${renderGuide()}
     <div class="stats">
       <div class="stat"><b>${daysWithFinds}</b><span>of 366 days with a find</span></div>
       <div class="stat"><b>${blackouts}</b><span>blackout days</span></div>
@@ -532,7 +567,7 @@ function renderSettings() {
     </section>
     <section>
       <h3>Data</h3>
-      <p class="hint">${plural(state.finds.length, 'find')} stored on this device${last ? `, last imported ${new Date(last).toLocaleString()}` : ''}. Importing again adds new finds and updates existing ones.</p>
+      <p class="hint">${plural(state.finds.length, 'find')} stored on this device${last ? `, last imported ${new Date(last).toLocaleString()}` : ''}. To refresh, click “Add to Queue” under My Finds on geocaching.com’s Pocket Queries page, then import the new file. New finds are added and existing ones updated.</p>
       <div class="row">
         <button type="button" class="btn btn-primary" data-action="import">Import GPX or ZIP</button>
         <button type="button" class="btn btn-danger" data-action="delete-all"${state.finds.length ? '' : ' disabled'}>Delete all data</button>
@@ -607,9 +642,13 @@ document.addEventListener('change', event => {
   }
 });
 
-fileInput.addEventListener('change', async () => {
+fileInput.addEventListener('change', () => {
   const files = [...fileInput.files];
   fileInput.value = '';
+  runImport(files);
+});
+
+async function runImport(files) {
   if (!files.length) return;
   toast('Importing…', { ms: 0 });
   try {
@@ -621,6 +660,31 @@ fileInput.addEventListener('change', async () => {
     console.error(err);
     toast(err.message || 'Import failed.', { ms: 7000, error: true });
   }
+}
+
+// Drop a GPX or ZIP file anywhere on the page to import it.
+const draggingFiles = event => [...(event.dataTransfer?.types ?? [])].includes('Files');
+let dragDepth = 0;
+document.addEventListener('dragenter', event => {
+  if (!draggingFiles(event)) return;
+  event.preventDefault();
+  dragDepth++;
+  document.body.classList.add('dragging');
+});
+document.addEventListener('dragover', event => {
+  if (draggingFiles(event)) event.preventDefault();
+});
+document.addEventListener('dragleave', event => {
+  if (!draggingFiles(event)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (!dragDepth) document.body.classList.remove('dragging');
+});
+document.addEventListener('drop', event => {
+  if (!draggingFiles(event)) return;
+  event.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove('dragging');
+  runImport([...event.dataTransfer.files]);
 });
 
 settingsDialog.addEventListener('click', event => {
