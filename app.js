@@ -23,7 +23,7 @@ const TYPES = [
   { id: 'earthcache', label: 'EarthCache', names: ['Earthcache'], goal: true },
   { id: 'virtual', label: 'Virtual', names: ['Virtual Cache'], goal: true },
   { id: 'event', label: 'Event', names: ['Event Cache'], goal: true },
-  { id: 'cito', label: 'CITO', names: ['Cache In Trash Out Event'], goal: false },
+  { id: 'cito', label: 'CITO', names: ['Cache In Trash Out Event'], goal: true },
   { id: 'mega', label: 'Mega-Event', names: ['Mega-Event Cache'], goal: false },
   { id: 'giga', label: 'Giga-Event', names: ['Giga-Event Cache'], goal: false },
   { id: 'community', label: 'Community Celebration', names: ['Community Celebration Event'], goal: false },
