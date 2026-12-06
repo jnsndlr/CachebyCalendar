@@ -716,6 +716,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) rend
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));
+  // When a new version takes over, reload once so the page runs the new code.
+  if (navigator.serviceWorker.controller) {
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!reloaded) { reloaded = true; location.reload(); }
+    });
+  }
 }
 
 // ---------- Start ----------
