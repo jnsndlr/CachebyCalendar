@@ -13,7 +13,7 @@ Finds from every year count toward the same calendar day, so a find on June 1, 2
 5. **Calendar** colors every day by completion. Choose a requirement under **Show**, or tap a row under **Coverage**, to see which days are still missing it.
 6. **Today** returns to today's date from anywhere.
 
-Settings control which cache types and sizes count toward a blackout. Difficulty and terrain always cover 1 through 5 in half steps. Everything is stored locally in the browser (IndexedDB), and the app works offline once it has loaded.
+Settings control which cache types and sizes count toward a blackout. By default the cache types are Traditional, Multi-Cache, Mystery, Letterbox, Wherigo, EarthCache, Virtual, Event and CITO (Cache In Trash Out). Difficulty and terrain always cover 1 through 5 in half steps. Everything is stored locally in the browser (IndexedDB), and the app works offline once it has loaded.
 
 ## How finds are dated
 
